@@ -6,12 +6,12 @@
 
 **➡ [양자내성암호(PQC) 전환 안내 — aurelabs.co.kr](https://aurelabs.co.kr/solutions/pqc)** · [PQC란?](https://aurelabs.co.kr/solutions/pqc/what-is-pqc) · [무료 시범 분석](https://aurelabs.co.kr/solutions/pqc/pilot) · [자주 묻는 질문](https://aurelabs.co.kr/faq)
 
-- **파일 하나, 설치 없음** — `pqc_scan.py` 하나로 동작합니다. 파이썬 표준 라이브러리만 씁니다.
-- **밖으로 보내지 않음** — 네트워크에 접속하지 않습니다. 결과는 내 PC의 파일 3개로만 남습니다.
-- **국내 환경 고려** — SEED, KCDSA, EC-KCDSA와 한국형 양자내성암호(KpqC) 이름을 함께 찾습니다.
-- **CI에 연결** — 위험 등급이 높은 항목이 나오면 빌드를 실패로 끝낼 수 있습니다.
+- `pqc_scan.py` 하나로 동작. 파이썬 표준 라이브러리만 씁니다.
+- 네트워크에 접속하지 않고, PC에 결과파일이 생성됩니다. 
+- SEED, KCDSA, EC-KCDSA와 한국형 양자내성암호(KpqC) 검색.
+- **CI에 반영 가능** — 위험 등급이 높은 항목(예. 이전 전환 중에 누군가 RSA 나 ECDSA 등 예전 암호 코드를 넣는 경우)이 나오면 빌드를 실패로 끝낼 수 있습니다.
 
-> **양자내성암호(PQC)** 는 양자컴퓨터로도 풀기 어려운 수학 문제를 쓰는 차세대 공개키 암호입니다. RSA와 ECC를 PQC로 바꾸려면 먼저 어디에서 쓰는지 알아야 합니다. 그 목록이 **암호 인벤토리**이고, 이를 표준 형식의 파일로 적은 것이 **CBOM**(암호 자재 명세서)입니다.
+> **양자내성암호(PQC)** 는 양자컴퓨터로도 풀기 어려운 수학 문제를 쓰는 차세대 공개키 암호입니다. RSA와 ECC를 PQC로 바꾸려면 먼저 어디에서 쓰는지 알아야 합니다. 그 목록이 **암호 인벤토리**이고, 이를 표준 형식의 파일로 적은 것이 **CBOM**(사용 중인 암호 명세서)입니다.
 
 ## 바로 써 보기
 
@@ -54,7 +54,7 @@ $ python pqc_scan.py tests/sample
 | P2 | 71 | `…/KrCrypto.java:6` | KCDSA | ML-DSA / KpqC (HAETAE, AIMer) |
 | P4 | 0 | `edge/nginx/nginx.conf:4` | X25519MLKEM768 | 이미 하이브리드 적용 |
 
-## 무엇을 찾나요?
+## 검색 대상
 
 | 대상 | 예 |
 |---|---|
@@ -64,7 +64,7 @@ $ python pqc_scan.py tests/sample
 | 라이브러리 | Bouncy Castle, OpenSSL, node-forge, jsonwebtoken, pyca/cryptography, PyCryptodome, golang.org/x/crypto, liboqs |
 | 이미 적용한 PQC | ML-KEM, ML-DSA, SLH-DSA, FN-DSA, HQC, X25519MLKEM768 등 하이브리드, KpqC |
 
-## 등급은 어떻게 매기나요?
+## 등급 산정 기준
 
 100점 만점으로 점수를 매긴 뒤 P1~P4로 나눕니다. 점수는 **쓰임 40 + 노출도 25 + 보존기간 25 + 전환 난이도 10**입니다.
 
@@ -75,9 +75,9 @@ $ python pqc_scan.py tests/sample
 | P3 | 그 밖의 RSA·ECC, 키 길이를 늘리면 되는 대칭키, 라이브러리 버전 확인 |
 | P4 | 이미 안전하거나 PQC가 적용된 항목 |
 
-키 교환을 가장 높게 보는 이유는, 지금 수집한 암호문을 나중에 양자컴퓨터로 푸는 공격이 가능하기 때문입니다. 전체 기준은 [AURE PQC 전환 방법론](https://aurelabs.co.kr/solutions/pqc/methodology)에 공개되어 있습니다.
+키 교환을 가장 높은 점수로 산정한 이유는, 지금 수집한 암호문을 나중에 양자컴퓨터로 푸는 공격이 가능하기 때문입니다. 전체 기준은 [AURE PQC 전환 방법론](https://aurelabs.co.kr/solutions/pqc/methodology)에 공개되어 있습니다.
 
-**이 등급은 잠정 등급입니다.** 노출도와 보존기간은 파일 경로의 단어(`nginx`, `payment`, `archive` 등)로 추정합니다. 시스템을 아는 사람이 확인해 확정해야 합니다.
+**이 등급은 잠정 등급입니다.** 노출도와 보존기간은 사용된 암호의 경로나 시스템 설정 등으로 (`nginx`, `payment`, `archive` 등)로 추정한 것으로, 실제 대상 시스템에 따라 정확한 등급을 조정해서 확정해야 합니다.  
 
 ## 옵션
 
@@ -90,7 +90,7 @@ $ python pqc_scan.py tests/sample
 
 `.git`, `node_modules`, `build`, `dist`, `target`, `vendor`, `venv` 폴더와 2MB가 넘는 파일은 검사하지 않습니다.
 
-### CI에서 쓰기 (GitHub Actions)
+### CI 에 적용 방법 (GitHub Actions)
 
 `pqc_scan.py`를 저장소의 `tools/`에 복사한 뒤 단계를 추가합니다.
 
@@ -101,13 +101,13 @@ $ python pqc_scan.py tests/sample
 
 ## 한계
 
-- 정규식으로 찾는 1차 탐지입니다. 주석이나 문자열 속 이름이 잡힐 수 있고, 놓치는 것도 있습니다.
-- 공통 함수 뒤에 숨은 암호, 실행 중에 설정으로 들어오는 알고리즘, 통신할 때 정해지는 값은 찾지 못합니다.
+- 정규식을 기준으로 검색한 1차 탐지입니다. 실제로는 사용하지 않는 주석이나 문자열 속 이름이 탐지될 수 있고, 누락되는 것도 있습니다.
+- 공통 함수 뒤에 가려져 있는 암호, 실행 중에 설정으로 들어오는 알고리즘, 통신할 때 정해지는 값은 탐지하지 못합니다.
 - ARIA와 LEA는 아직 찾지 못합니다.
 - HSM, KMS, DB 암호화, 외부 서비스는 검사하지 않습니다.
 - 결과에 아무것도 없다고 해서 암호가 없다는 뜻은 아닙니다.
 
-빈 곳을 채우는 방법은 [암호 인벤토리 만드는 법](https://aurelabs.co.kr/solutions/pqc/crypto-inventory)에 정리했습니다.
+실제 암호인벤토리 작성법은 [암호 인벤토리 만드는 법](https://aurelabs.co.kr/solutions/pqc/crypto-inventory)을 참고하세요.
 
 ## 결과를 공유하기 전에
 
@@ -115,7 +115,7 @@ $ python pqc_scan.py tests/sample
 
 ## 더 필요하다면
 
-이 도구는 AURE QPort 제품군의 Discovery에서 스캐너만 떼어 낸 라이트 버전입니다. TLS·SSH 통신 구간 수집, 키스토어 분석, 대외 연동 입력, 이전 결과와의 비교는 제품에 들어 있습니다.
+이 도구는 AURE QPort 제품군의 Discovery에서 스캐너만 떼어 낸 라이트 버전입니다. TLS·SSH 통신 구간 수집, 키스토어 분석, 대외 연동 입력, 이전 결과와의 비교는 QPort 솔루션(https://aurelabs.co.kr/solutions/pqc)에서 확인하세요. 
 
 ### aurelabs.co.kr의 PQC 페이지
 
@@ -139,7 +139,7 @@ $ python pqc_scan.py tests/sample
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-놓친 암호나 잘못 잡은 암호가 있으면 [이슈](https://github.com/aurelabs-source/aure-qport-discovery-lite/issues)로 알려 주세요. 짧은 예시 코드를 함께 적어 주시면 규칙을 고치기 쉽습니다. 실제 업무 코드, 키, 비밀번호는 올리지 마세요. 보안 문제는 공개 이슈 대신 admin@aurelabs.co.kr로 알려 주세요.
+미탐 (놓친 암호)나 오탐 (잘못 잡은 암호)이 있으면 [이슈](https://github.com/aurelabs-source/aure-qport-discovery-lite/issues)로 알려 주세요. 짧은 예시 코드를 함께 적어 주시면 규칙을 고치기 쉽습니다. 실제 업무 코드, 키, 비밀번호는 올리지 마세요. 보안 문제는 공개 이슈 대신 admin@aurelabs.co.kr로 알려 주세요.
 
 ## 라이선스
 
