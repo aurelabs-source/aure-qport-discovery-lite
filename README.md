@@ -115,7 +115,8 @@ $ python pqc_scan.py tests/sample
 
 ## 더 필요하다면
 
-이 도구는 AURE QPort 제품군의 Discovery에서 스캐너만 떼어 낸 라이트 버전입니다. TLS·SSH 통신 구간 수집, 키스토어 분석, 대외 연동 입력, 이전 결과와의 비교는 QPort 솔루션(https://aurelabs.co.kr/solutions/pqc)에서 확인하세요. 
+이 도구는 AURE QPort 제품군의 Discovery에서 스캐너만 떼어 낸 라이트 버전입니다. TLS·SSH 통신 구간 수집, 키스토어 분석, 대외 연동 입력, 이전 결과와의 비교는 
+QPort 솔루션(https://aurelabs.co.kr/solutions/pqc) 에서 확인하세요. 
 
 ### aurelabs.co.kr의 PQC 페이지
 
