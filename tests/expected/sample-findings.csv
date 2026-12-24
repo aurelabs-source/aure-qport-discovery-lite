@@ -1,0 +1,21 @@
+file,line,algorithm,family,primitive,quantum_risk,context,key_size,snippet,exposure,data_lifetime,usage,score,priority,recommendation,source
+payment-gateway/src/main/java/com/example/KeyService.java,11,RSA,RSA,pke/signature,HIGH,JCA keygen,1024,"KeyPairGenerator kpg = KeyPairGenerator.getInstance(""RSA"");",external,long,key-exchange,91,P1,ML-KEM-768 (암호화/키교환) / ML-DSA-65 (서명),code
+edge/nginx/nginx.conf,5,ECDH,ECC,key-agree,HIGH,TLS/SSH kex,,ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;,external,normal,key-exchange,77,P1,X25519MLKEM768 하이브리드 → ML-KEM-768,config
+edge/nginx/nginx.conf,6,DH,DH,key-agree,HIGH,TLS/SSH kex,,ssl_dhparam /etc/nginx/dhparam.pem;,external,normal,key-exchange,77,P1,ML-KEM-768,config
+payment-gateway/src/main/java/com/example/KeyService.java,13,ECB-mode,MODE,block-cipher,WEAK,cipher mode,,"Cipher ecb = Cipher.getInstance(""AES/ECB/PKCS5Padding"");",external,long,symmetric,61,P1,GCM 등 AEAD 모드,code
+payment-gateway/src/main/java/com/example/KeyService.java,14,MD5,MD5,hash,WEAK,hash,,"MessageDigest md = MessageDigest.getInstance(""MD5"");",external,long,hash,56,P1,SHA-256 이상 (가능하면 SHA-384/SHA3),code
+payment-gateway/src/main/java/com/example/KeyService.java,15,RSA,RSA,pke/signature,HIGH,JCA signature,,"Signature sig = Signature.getInstance(""SHA256withRSA""); String token = ""***"";",external,long,signature,71,P2,ML-KEM-768 (암호화/키교환) / ML-DSA-65 (서명),code
+payment-gateway/src/main/java/com/example/KrCrypto.java,6,KCDSA,DSA,signature,HIGH,KR signature,,"String signer = ""KCDSA"";",external,long,signature,71,P2,"ML-DSA / KpqC(HAETAE, AIMer)",code
+services/billing/app.py,5,EC,ECC,pke/signature,HIGH,python keygen,,key = ec.generate_private_key(ec.SECP256R1()),internal,normal,key-exchange,66,P2,ML-DSA / ML-KEM,code
+web/client/token.js,4,RSA,RSA,pke/signature,HIGH,JWT signature,,"const token = jwt.sign(payload, privateKey, { algorithm: ""RS256"" });",external,normal,signature,61,P2,ML-KEM-768 (암호화/키교환) / ML-DSA-65 (서명),code
+edge/nginx/nginx.conf,5,RSA,RSA,pke/signature,HIGH,TLS/SSH suite,,ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;,external,normal,signature,57,P2,ML-KEM-768 (암호화/키교환) / ML-DSA-65 (서명),config
+services/billing/app.py,6,SHA-1,SHA1,hash,WEAK,hash,,"digest = hashlib.sha1(b""data"").hexdigest()",internal,normal,hash,31,P2,SHA-256 이상,code
+payment-gateway/src/main/java/com/example/KeyService.java,13,AES,AES,block-cipher,MEDIUM,JCA cipher,,"Cipher ecb = Cipher.getInstance(""AES/ECB/PKCS5Padding"");",external,long,symmetric,61,P3,키 길이 확인 후 AES-256,code
+payment-gateway/src/main/java/com/example/KrCrypto.java,5,SEED,SEED,block-cipher,MEDIUM,KR cipher,,"Object seed = javax.crypto.Cipher.getInstance(""SEED/CBC/PKCS5Padding"");",external,long,symmetric,61,P3,ARIA-256 / AES-256,code
+edge/nginx/nginx.conf,5,AES-128,AES,block-cipher,MEDIUM,TLS/SSH suite,,ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256;,external,normal,symmetric,47,P3,AES-256,config
+services/billing/build.gradle,2,LIB:Bouncy Castle,library,library,INFO,dependency,1.78,"implementation(""org.bouncycastle:bcprov-jdk18on:1.78"")",internal,normal,library,0,P3,1.79 이상 권장 (ML-KEM/ML-DSA 지원),dependency
+services/billing/requirements.txt,1,LIB:pyca/cryptography,library,library,INFO,dependency,41.0.0,cryptography==41.0.0,internal,normal,library,0,P3,OpenSSL 백엔드 버전 확인,dependency
+services/billing/requirements.txt,2,LIB:PyCryptodome,library,library,INFO,dependency,3.19.0,pycryptodome==3.19.0,internal,normal,library,0,P3,PQC 미지원 → liboqs-python 병행 검토,dependency
+edge/nginx/nginx.conf,4,Hybrid-KEM,ML-KEM,kem,PQC,hybrid kex,,ssl_ecdh_curve X25519MLKEM768;,external,normal,key-exchange,0,P4,-,config
+services/billing/app.py,7,ML-KEM,ML-KEM,kem,PQC,PQC,,# 다음 단계: ML-KEM-768 하이브리드로 전환 예정,internal,normal,key-exchange,0,P4,-,code
+web/client/token.js,3,AES-256,AES,block-cipher,SAFE,cipher,,"const cipher = crypto.createCipheriv(""aes-256-gcm"", key, iv);",external,normal,symmetric,0,P4,-,code

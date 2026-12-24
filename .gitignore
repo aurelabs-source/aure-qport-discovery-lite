@@ -1,0 +1,13 @@
+# 스캔 결과에는 파일 경로와 코드 조각이 들어가므로 저장소에 올리지 않는다
+pqc-scan-out/
+cbom.json
+findings.csv
+report.md
+!tests/expected/**
+
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+.DS_Store
