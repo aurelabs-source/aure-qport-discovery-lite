@@ -76,7 +76,7 @@ The tool skips `.git`, `node_modules`, `build`, `dist`, `target`, `vendor` and `
 
 - Detection uses regular expressions. It can match names in comments and strings, and it can miss things.
 - It does not see cryptography hidden behind shared functions, algorithms set at run time or values negotiated on the wire.
-- It does not detect ARIA or LEA yet.
+- Algorithms such as ARIA and LEA are detected by the full QPort solution.
 - It does not check HSMs, KMS, database encryption or outside services.
 - An empty result does not mean that no cryptography is used.
 
